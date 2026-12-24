@@ -52,6 +52,18 @@ class FilesTest(test.BaseTest):
         self.remote_storage.delete_temporary_storage()
         super().tearDown()
 
+    def test_reopen_thumbnail_as_context_manager(self):
+        for thumbnailer in (self.thumbnailer, self.remote_thumbnailer):
+            with self.subTest(storage=thumbnailer.thumbnail_storage):
+                options = {'size': (100, 100)}
+                thumbnailer.get_thumbnail(options)
+                thumb = thumbnailer.get_existing_thumbnail(options)
+
+                with thumb.open() as opened:
+                    self.assertIs(opened, thumb)
+                    self.assertTrue(opened.read(1))
+                self.assertTrue(thumb.closed)
+
     def test_tag(self):
         local = self.thumbnailer.get_thumbnail({'size': (100, 100)})
         remote = self.remote_thumbnailer.get_thumbnail({'size': (100, 100)})
