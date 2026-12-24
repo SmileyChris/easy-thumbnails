@@ -263,6 +263,7 @@ class ThumbnailFile(ImageFieldFile):
         if self.closed and self.name:
             mode = mode or getattr(self, 'mode', None) or 'rb'
             self.file = self.storage.open(self.name, mode)
+            return self
         else:
             return super().open(mode, *args, **kwargs)
 
