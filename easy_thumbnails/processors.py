@@ -155,6 +155,13 @@ def autocrop(im, autocrop=False, **kwargs):
     return im
 
 
+def _round_dimension(value):
+    """Keep positive dimensions at least one pixel wide or high."""
+    if 0 < value < 1:
+        return 1
+    return round(value)
+
+
 def scale_and_crop(im, size, crop=False, upscale=False, zoom=None, target=None,
                    **kwargs):
     """
@@ -229,14 +236,14 @@ def scale_and_crop(im, size, crop=False, upscale=False, zoom=None, target=None,
 
     # Handle one-dimensional targets.
     if not target_x:
-        target_x = round(source_x * scale)
+        target_x = _round_dimension(source_x * scale)
     elif not target_y:
-        target_y = round(source_y * scale)
+        target_y = _round_dimension(source_y * scale)
 
     if zoom:
         if not crop:
-            target_x = round(source_x * scale)
-            target_y = round(source_y * scale)
+            target_x = _round_dimension(source_x * scale)
+            target_y = _round_dimension(source_y * scale)
             crop = True
         scale *= (100 + int(zoom)) / 100.0
 
@@ -252,7 +259,10 @@ def scale_and_crop(im, size, crop=False, upscale=False, zoom=None, target=None,
         # Resize the image to the target size boundary. Round the scaled
         # boundary sizes to avoid floating point errors.
         im = FrameAware(im).resize(
-            (int(round(source_x * scale)), int(round(source_y * scale))),
+            (
+                _round_dimension(source_x * scale),
+                _round_dimension(source_y * scale),
+            ),
             resample=Image__Resampling__LANCZOS,
         )
 
