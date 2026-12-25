@@ -31,6 +31,19 @@ class ScaleAndCropTest(TestCase):
         upscaled = processors.scale_and_crop(image, (1000, 1000), upscale=True)
         self.assertEqual(upscaled.size, (1000, 750))
 
+    def test_scale_preserves_thin_dimensions(self):
+        for source, size, options, expected in (
+            ((600, 1), (100, 100), {}, (100, 1)),
+            ((1, 600), (100, 100), {}, (1, 100)),
+            ((600, 1), (100, 0), {'crop': True}, (100, 1)),
+            ((1, 600), (0, 100), {'crop': True}, (1, 100)),
+            ((600, 1), (250, 250), {'zoom': 50}, (250, 1)),
+        ):
+            with self.subTest(source=source, size=size, options=options):
+                image = Image.new('RGB', source)
+                scaled = processors.scale_and_crop(image, size, **options)
+                self.assertEqual(scaled.size, expected)
+
     def test_crop(self):
         image = create_image()
 
