@@ -157,6 +157,18 @@ class FilesTest(test.BaseTest):
             exceptions.InvalidImageFormatError,
             self.thumbnailer.get_thumbnail, opts)
 
+    def test_source_with_zero_dimension(self):
+        opts = {'size': (100, 100)}
+        for size in ((0, 10), (10, 0)):
+            with self.subTest(size=size):
+                self.thumbnailer.source_generators = [
+                    lambda source, **kwargs: Image.new('RGB', size)
+                ]
+                with self.assertRaisesRegex(
+                    exceptions.InvalidImageFormatError, 'invalid dimensions'
+                ):
+                    self.thumbnailer.get_thumbnail(opts)
+
     def test_extensions(self):
         self.ext_thumbnailer.thumbnail_extension = 'png'
         thumb = self.ext_thumbnailer.get_thumbnail({'size': (100, 100)})
