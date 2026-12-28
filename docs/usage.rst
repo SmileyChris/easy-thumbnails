@@ -260,6 +260,28 @@ source images before saving.
 
 .. autoclass:: easy_thumbnails.fields.ThumbnailerImageField
 
+Deleting a model's files
+------------------------
+
+Calling ``delete()`` on a model's thumbnailer field removes the source file
+and its generated thumbnails. As with Django's file fields, the default is
+to save the model after clearing the field. When removing files from a
+``post_delete`` handler, pass ``save=False`` so the handler does not save the
+model again:
+
+.. code-block:: python
+
+    from django.db.models.signals import post_delete
+    from django.dispatch import receiver
+
+    from .models import Photo
+
+
+    @receiver(post_delete, sender=Photo)
+    def delete_photo_files(sender, instance, **kwargs):
+        if instance.image:
+            instance.image.delete(save=False)
+
 Forms
 -----
 
