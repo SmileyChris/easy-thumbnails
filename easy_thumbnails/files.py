@@ -387,6 +387,12 @@ class Thumbnailer(File):
             msg = "The source file does not appear to be an image: '{name}'"
             raise exceptions.InvalidImageFormatError(msg.format(name=self.name))
 
+        width, height = image.size
+        if width <= 0 or height <= 0:
+            raise exceptions.InvalidImageFormatError(
+                f"The source image has invalid dimensions ({width}x{height}): '{self.name}'"
+            )
+
         thumbnail_image = engine.process_image(image, thumbnail_options,
                                                self.thumbnail_processors)
         filename = self.get_thumbnail_name(
